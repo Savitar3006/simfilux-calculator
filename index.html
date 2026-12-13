@@ -20,8 +20,8 @@
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
 h1, h2, h3, p, dl, dd, fieldset { margin: 0; }
-select, input { font: inherit; }
-:where(select, input, a):focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+select, input, button { font: inherit; }
+:where(select, input, button, a):focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 .wrap { width: min(1010px, calc(100% - 32px)); margin-inline: auto; }
 header { background: #422732; color: #fffaf8; border-bottom: 4px solid #c98297; }
 header .wrap { padding-block: 27px 33px; }
@@ -44,7 +44,10 @@ legend { padding-inline: 5px; color: var(--brand-dark); font-size: 14px; font-we
 .breakdown div { display: flex; justify-content: space-between; gap: 11px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .breakdown dd { flex: none; text-align: right; font-weight: 680; }
 .breakdown dd:empty { display: none; }
-.booking { display: inline-flex; justify-content: center; align-items: center; justify-self: start; min-height: 46px; padding: 8px 14px; border-radius: 8px; background: var(--brand); color: white; font-weight: 700; text-decoration: none; }
+.booking-form { display: grid; gap: 8px; }
+.consent-links { display: flex; flex-wrap: wrap; column-gap: 12px; }
+.consent-links a { color: var(--brand-dark); text-underline-offset: 2px; }
+.booking { justify-self: start; min-height: 46px; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--brand); color: white; font-weight: 700; cursor: pointer; }
 .booking:hover { background: var(--brand-dark); }
 @media (min-width: 760px) {
   .wrap { width: min(1010px, calc(100% - 64px)); }
@@ -61,7 +64,7 @@ legend { padding-inline: 5px; color: var(--brand-dark); font-size: 14px; font-we
   <div class="wrap"><p class="brand">SIMFILUX</p><h1>Стоимость визита</h1></div>
 </header>
 <main class="wrap layout">
-  <section class="panel" aria-labelledby="calc-title">
+  <section class="panel" id="calculator" aria-labelledby="calc-title">
     <h2 id="calc-title">Услуги и условия визита</h2>
     <label class="control">Основная услуга<select id="service"><option value="">Выберите услугу</option></select></label>
     <div class="hair-fields" id="hair-fields" hidden>
@@ -100,7 +103,15 @@ legend { padding-inline: 5px; color: var(--brand-dark); font-size: 14px; font-we
     <p class="note" id="demo-prices">Используется учебный прайс.</p>
     <p class="note" id="hair-scope" hidden>В стоимость услуги для волос входят материалы, мытьё и сушка. Обычная укладка добавляется по выбору. Дизайнерская укладка и плетения в расчёт не входят.</p>
     <p class="note" id="estimate-note" hidden>Стоимость ориентировочная. Точную сумму мастер назовёт после консультации.</p>
-    <a class="booking" id="booking" rel="noopener noreferrer" target="_blank" hidden>Оставить заявку</a>
+    <form class="booking-form" id="booking-form" target="_blank" rel="noopener noreferrer" hidden>
+      <label class="choice note"><input type="checkbox" id="consent" required autocomplete="off">Даю согласие на обработку персональных данных для ответа на заявку.</label>
+      <p class="consent-links note">
+        <a href="consent.html" target="_blank" rel="noopener noreferrer">Текст согласия</a>
+        <a href="privacy.html" target="_blank" rel="noopener noreferrer">Политика обработки персональных данных</a>
+      </p>
+      <input type="hidden" id="booking-estimate">
+      <button class="booking" type="submit" aria-describedby="booking-note">Оставить заявку</button>
+    </form>
     <p class="note" id="booking-note" hidden></p>
   </aside>
 </main>
@@ -150,6 +161,9 @@ const serviceField = byId('service');
 const lengthField = byId('length');
 const masterField = byId('master');
 const certificateField = byId('certificate-value');
+const bookingForm = byId('booking-form');
+const bookingEstimate = byId('booking-estimate');
+bookingEstimate.name = REQUEST_ESTIMATE_FIELD;
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const services = new Map(priceList.flatMap(group => group.services).map(service => [service.id, service]));
 
@@ -212,14 +226,13 @@ function addRow(label, amount) {
   byId('breakdown').append(row);
 }
 
-function publicFormLink(note) {
+function publicFormUrl() {
   if (!REQUEST_FORM_URL) return null;
   try {
     const url = new URL(REQUEST_FORM_URL);
     if (url.protocol !== 'https:' ||
       !['forms.yandex.ru', 'forms.yandex.com'].includes(url.hostname) ||
       !/^\/(?:u|cloud)\//.test(url.pathname)) return null;
-    url.searchParams.set(REQUEST_ESTIMATE_FIELD, note);
     return url.href;
   } catch {
     return null;
@@ -250,14 +263,14 @@ function render() {
   byId('certificate-group').hidden = service?.id !== 'certificate';
   byId('tips').closest('label').hidden = !(service?.color || service?.tips);
 
-  const booking = byId('booking');
   const bookingNote = byId('booking-note');
   const message = byId('result-message');
   const breakdown = byId('breakdown');
   breakdown.replaceChildren();
   breakdown.hidden = true;
-  booking.hidden = true;
-  booking.removeAttribute('href');
+  bookingForm.hidden = true;
+  bookingForm.removeAttribute('action');
+  bookingEstimate.value = '';
   bookingNote.hidden = true;
   byId('total').hidden = true;
   byId('estimate-note').hidden = true;
@@ -289,10 +302,11 @@ function render() {
     breakdown.hidden = false;
   }
 
-  const url = publicFormLink(requestDetails(service, estimate, price));
+  const url = publicFormUrl();
   if (url) {
-    booking.href = url;
-    booking.hidden = false;
+    bookingForm.action = url;
+    bookingEstimate.value = requestDetails(service, estimate, price);
+    bookingForm.hidden = false;
     bookingNote.textContent = 'Расчёт подставится в форму. В ней Вы укажете контакт для ответа.';
   } else {
     bookingNote.textContent = 'Форма записи настраивается.';
@@ -300,7 +314,7 @@ function render() {
   bookingNote.hidden = false;
 }
 
-document.querySelectorAll('select, input').forEach(control => control.addEventListener('input', render));
+byId('calculator').querySelectorAll('select, input').forEach(control => control.addEventListener('input', render));
 render();
 </script>
 </body>
