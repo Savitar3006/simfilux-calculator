@@ -97,6 +97,8 @@ legend { padding-inline: 5px; color: var(--brand-dark); font-size: 14px; font-we
     <div class="total" id="total" role="status" hidden><strong id="grand"></strong></div>
     <p id="result-message" class="note">Выберите услугу, чтобы увидеть стоимость.</p>
     <dl id="breakdown" class="breakdown" hidden></dl>
+    <p class="note" id="demo-prices">Используется учебный прайс.</p>
+    <p class="note" id="hair-scope" hidden>В стоимость услуги для волос входят материалы, мытьё и сушка. Обычная укладка добавляется по выбору. Дизайнерская укладка и плетения в расчёт не входят.</p>
     <p class="note" id="estimate-note" hidden>Стоимость ориентировочная. Точную сумму мастер назовёт после консультации.</p>
     <a class="booking" id="booking" rel="noopener noreferrer" target="_blank" hidden>Оставить заявку</a>
     <p class="note" id="booking-note" hidden></p>
@@ -244,6 +246,7 @@ function render() {
   const service = services.get(serviceField.value);
   const hair = Boolean(service?.rates);
   byId('hair-fields').hidden = !hair;
+  byId('hair-scope').hidden = !hair;
   byId('certificate-group').hidden = service?.id !== 'certificate';
   byId('tips').closest('label').hidden = !(service?.color || service?.tips);
 
