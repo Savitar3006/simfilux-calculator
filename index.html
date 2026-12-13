@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIMFILUX — калькулятор стоимости визита</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface: #f7f3ee;
+  --panel: #fffdfa;
+  --ink: #312024;
+  --muted: #625152;
+  --line: #e4d7d1;
+  --brand: #843d54;
+  --brand-dark: #552735;
+  --mark: #f5e4e9;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, p, dl, dd, fieldset { margin: 0; }
+select, input { font: inherit; }
+:where(select, input, a):focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.wrap { width: min(1010px, calc(100% - 32px)); margin-inline: auto; }
+header { background: #422732; color: #fffaf8; border-bottom: 4px solid #c98297; }
+header .wrap { padding-block: 27px 33px; }
+.brand { color: #f4cbd7; font-weight: 690; letter-spacing: .06em; margin-bottom: 6px; }
+h1 { font: 500 clamp(31px, 6vw, 61px)/1.07 Georgia, Cambria, serif; letter-spacing: -.042em; }
+.layout { display: grid; align-items: start; gap: 14px; padding-block: 20px 36px; }
+.panel { min-width: 0; display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
+h2 { font-size: clamp(20px, 3.4vw, 25px); line-height: 1.15; letter-spacing: -.022em; }
+.control { display: grid; gap: 5px; font-size: 15px; }
+.control select, .control input { width: 100%; min-width: 0; min-height: 44px; padding: 7px 10px; border: 1px solid #a69292; border-radius: 8px; background: white; color: var(--ink); font-size: 16px; }
+.fields, .hair-fields { display: grid; gap: 10px; min-width: 0; }
+fieldset { min-width: 0; padding: 2px 11px 6px; border: 1px solid var(--line); border-radius: 9px; }
+legend { padding-inline: 5px; color: var(--brand-dark); font-size: 14px; font-weight: 700; }
+.choice { display: flex; align-items: center; gap: 9px; min-height: 43px; padding-block: 4px; cursor: pointer; }
+.choice input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--brand); }
+.note { color: var(--muted); font-size: 14px; }
+.note--warning { color: #79384d; }
+.total { padding: 12px 13px; border-radius: 9px; background: var(--mark); }
+.total strong { display: block; color: var(--brand-dark); font-size: clamp(29px, 6vw, 44px); font-weight: 770; letter-spacing: -.04em; line-height: 1.14; overflow-wrap: anywhere; }
+.breakdown div { display: flex; justify-content: space-between; gap: 11px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.breakdown dd { flex: none; text-align: right; font-weight: 680; }
+.breakdown dd:empty { display: none; }
+.booking { display: inline-flex; justify-content: center; align-items: center; justify-self: start; min-height: 46px; padding: 8px 14px; border-radius: 8px; background: var(--brand); color: white; font-weight: 700; text-decoration: none; }
+.booking:hover { background: var(--brand-dark); }
+@media (min-width: 760px) {
+  .wrap { width: min(1010px, calc(100% - 64px)); }
+  header .wrap { padding-block: 33px 39px; }
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(275px, 345px); gap: 19px; padding-top: 25px; }
+  .panel { padding: 19px; }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary { position: sticky; top: 16px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap"><p class="brand">SIMFILUX</p><h1>Стоимость визита</h1></div>
+</header>
+<main class="wrap layout">
+  <section class="panel" aria-labelledby="calc-title">
+    <h2 id="calc-title">Услуги и условия визита</h2>
+    <label class="control">Основная услуга<select id="service"><option value="">Выберите услугу</option></select></label>
+    <div class="hair-fields" id="hair-fields" hidden>
+      <div class="fields">
+        <label class="control">Длина волос
+          <select id="length">
+            <option value="short">Короткие</option><option value="medium">Средние</option><option value="long">Длинные</option>
+            <option value="veryLong">Ниже лопаток</option><option value="consultation">Ниже пояса</option>
+          </select>
+        </label>
+        <label class="control">Уровень мастера
+          <select id="master"><option value="regular">Мастер</option><option value="top">Топ-мастер</option></select>
+        </label>
+      </div>
+      <fieldset>
+        <legend>Условия скидки</legend>
+        <label class="choice"><input type="checkbox" id="first">Первый визит</label>
+        <label class="choice"><input type="checkbox" id="morning">Будний день до 12:00</label>
+      </fieldset>
+      <fieldset id="extras">
+        <legend>Дополнительно</legend>
+      </fieldset>
+    </div>
+    <label class="control" id="certificate-group" hidden>
+      Номинал сертификата, ₽
+      <input id="certificate-value" type="number" inputmode="decimal" min="3000" step="any" aria-describedby="certificate-help">
+      <small id="certificate-help" class="note">От 3 000 ₽.</small>
+    </label>
+  </section>
+  <aside class="panel summary" aria-labelledby="result-title">
+    <h2 id="result-title">Ваш расчёт</h2>
+    <p class="note" id="current-service" hidden></p>
+    <div class="total" id="total" role="status" hidden><strong id="grand"></strong></div>
+    <p id="result-message" class="note">Выберите услугу, чтобы увидеть стоимость.</p>
+    <dl id="breakdown" class="breakdown" hidden></dl>
+    <p class="note" id="estimate-note" hidden>Стоимость ориентировочная. Точную сумму мастер назовёт после консультации.</p>
+    <a class="booking" id="booking" rel="noopener noreferrer" target="_blank" hidden>Оставить заявку</a>
+    <p class="note" id="booking-note" hidden></p>
+  </aside>
+</main>
+<script>
+/* Публичная ссылка на форму. Почта получателя задаётся в Яндекс Формах. */
+const REQUEST_FORM_URL = 'https://forms.yandex.ru/u/6b1edbfd6f1ca4e43a52f9b3/';
+const REQUEST_ESTIMATE_FIELD = 'estimate';
+
+/* Тарифы и порядок расчёта из tz.md. Цены указаны в рублях. */
+const from = amount => ({ amount, from: true });
+const priceList = [
+  { title: 'Волосы', services: [
+    { id: 'color', name: 'Окрашивание в один тон', rates: [3200, 4200, 5400, 4200, 5500, 7000], color: true },
+    { id: 'complex', name: 'Сложное окрашивание', rates: [from(6500), 8500, 11000, 8500, 11000, from(14500)], color: true },
+    { id: 'toner', name: 'Тонирование', rates: [2200, 2800, 3500, 2900, 3600, 4500], tips: true },
+    { id: 'women', name: 'Стрижка женская', rates: [1800, 2100, 2400, 2500, 2900, 3300] },
+    { id: 'keratin', name: 'Кератин / ботокс', rates: [4500, 6500, 8500, 5800, 8400, 11000] },
+    { id: 'men', name: 'Стрижка мужская', rates: [1300, null, null, 1600, null, null] },
+    { id: 'styling', name: 'Укладка', rates: [1500, null, null, from(1800), null, null] },
+  ] },
+  { title: 'Ногти', services: [
+    { id: 'manicure', name: 'Маникюр с покрытием', price: 2200 },
+    { id: 'manicure-basic', name: 'Маникюр без покрытия', price: 1300 },
+    { id: 'pedicure', name: 'Педикюр с покрытием', price: from(2900) },
+    { id: 'removal', name: 'Снятие покрытия', price: 400 },
+    { id: 'nail-design', name: 'Дизайн ногтей', price: null },
+  ] },
+  { title: 'Брови и ресницы', services: [
+    { id: 'brows-color', name: 'Коррекция и окрашивание бровей', price: 1600 },
+    { id: 'brows-lift', name: 'Ламинирование бровей', price: 2300 },
+    { id: 'lashes-lift', name: 'Ламинирование ресниц', price: 2800 },
+    { id: 'lashes', name: 'Наращивание ресниц', price: from(3200) },
+  ] },
+  { title: 'Абонемент и сертификат', services: [
+    { id: 'plan', name: 'Абонемент на 5 маникюров с покрытием', price: 9900, note: 'Действует 3 месяца.' },
+    { id: 'certificate', name: 'Подарочный сертификат' },
+  ] },
+];
+const extras = [
+  { id: 'tips', name: 'Стрижка кончиков', price: 900 },
+  { id: 'care', name: 'Восстанавливающий уход', price: 1500 },
+  { id: 'after-styling', name: 'Укладка после услуги', price: 1200 },
+];
+const rules = { longFactor: 1.25, first: 10, morning: 15, minimumColor: 3000, minimumCertificate: 3000, rounding: 50 };
+const byId = id => document.getElementById(id);
+const serviceField = byId('service');
+const lengthField = byId('length');
+const masterField = byId('master');
+const certificateField = byId('certificate-value');
+const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const services = new Map(priceList.flatMap(group => group.services).map(service => [service.id, service]));
+
+priceList.forEach(group => {
+  const options = document.createElement('optgroup');
+  options.label = group.title;
+  group.services.forEach(service => options.append(new Option(service.name, service.id)));
+  serviceField.append(options);
+});
+extras.forEach(extra => {
+  const label = document.createElement('label');
+  label.className = 'choice';
+  const input = document.createElement('input');
+  input.id = extra.id;
+  input.type = 'checkbox';
+  label.append(input, extra.name + ' · ' + money.format(extra.price));
+  byId('extras').append(label);
+});
+
+function calculate(service) {
+  if (service.id === 'certificate') {
+    const value = certificateField.valueAsNumber;
+    if (!Number.isFinite(value) || value < rules.minimumCertificate) {
+      return { invalid: 'Введите номинал от ' + money.format(rules.minimumCertificate) + '.' };
+    }
+    return { base: value, total: value };
+  }
+  if (!service.rates) {
+    if (service.price === null) return { status: 'По запросу' };
+    const rate = typeof service.price === 'number' ? { amount: service.price } : service.price;
+    return { base: rate.amount, total: rate.amount, from: rate.from };
+  }
+
+  const length = lengthField.value;
+  if (length === 'consultation') return { status: 'По консультации' };
+  const index = ['short', 'medium', 'long', 'veryLong'].indexOf(length);
+  const position = Math.min(index, 2) + (masterField.value === 'top' ? 3 : 0);
+  const price = service.rates[position];
+  if (price === null || price === undefined) return { status: 'Стоимость уточнит мастер' };
+  const rate = typeof price === 'number' ? { amount: price } : price;
+  const base = rate.amount * (length === 'veryLong' ? rules.longFactor : 1);
+  const discount = byId('morning').checked ? rules.morning : byId('first').checked ? rules.first : 0;
+  let main = base * (100 - discount) / 100;
+  const adjustment = service.color && main < rules.minimumColor;
+  if (adjustment) main = rules.minimumColor;
+  const selectedExtras = extras.filter(extra => byId(extra.id).checked &&
+    (extra.id !== 'tips' || service.color || service.tips));
+  const subtotal = main + selectedExtras.reduce((sum, item) => sum + item.price, 0);
+  const total = Math.floor(subtotal / rules.rounding) * rules.rounding;
+  return { base, total, discount, adjustment, selectedExtras, from: rate.from };
+}
+
+function addRow(label, amount) {
+  const row = document.createElement('div');
+  const term = document.createElement('dt');
+  const value = document.createElement('dd');
+  term.textContent = label;
+  value.textContent = amount;
+  row.append(term, value);
+  byId('breakdown').append(row);
+}
+
+function publicFormLink(note) {
+  if (!REQUEST_FORM_URL) return null;
+  try {
+    const url = new URL(REQUEST_FORM_URL);
+    if (url.protocol !== 'https:' ||
+      !['forms.yandex.ru', 'forms.yandex.com'].includes(url.hostname) ||
+      !/^\/(?:u|cloud)\//.test(url.pathname)) return null;
+    url.searchParams.set(REQUEST_ESTIMATE_FIELD, note);
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+function requestDetails(service, estimate, price) {
+  const lines = [service.name];
+  if (service.rates) {
+    lines.push('Длина волос — ' + lengthField.selectedOptions[0].textContent,
+      'Уровень — ' + masterField.selectedOptions[0].textContent,
+      'Первый визит — ' + (byId('first').checked ? 'да' : 'нет'),
+      'Буднее утро — ' + (byId('morning').checked ? 'да' : 'нет'));
+    if (estimate.discount) lines.push('Скидка — ' + estimate.discount + '%');
+    const chosen = extras.filter(extra => byId(extra.id).checked &&
+      (extra.id !== 'tips' || service.color || service.tips));
+    if (chosen.length) lines.push('Дополнительные услуги — ' + chosen.map(item => item.name).join(', '));
+  }
+  lines.push('Предварительный итог — ' + price);
+  return lines.join('. ');
+}
+
+function render() {
+  const service = services.get(serviceField.value);
+  const hair = Boolean(service?.rates);
+  byId('hair-fields').hidden = !hair;
+  byId('certificate-group').hidden = service?.id !== 'certificate';
+  byId('tips').closest('label').hidden = !(service?.color || service?.tips);
+
+  const booking = byId('booking');
+  const bookingNote = byId('booking-note');
+  const message = byId('result-message');
+  const breakdown = byId('breakdown');
+  breakdown.replaceChildren();
+  breakdown.hidden = true;
+  booking.hidden = true;
+  booking.removeAttribute('href');
+  bookingNote.hidden = true;
+  byId('total').hidden = true;
+  byId('estimate-note').hidden = true;
+  byId('current-service').hidden = !service;
+  byId('current-service').textContent = service?.name ?? '';
+  message.hidden = false;
+  message.classList.remove('note--warning');
+  if (!service) {
+    message.textContent = 'Выберите услугу, чтобы увидеть стоимость.';
+    return;
+  }
+  const estimate = calculate(service);
+  if (estimate.invalid) {
+    message.textContent = estimate.invalid;
+    message.classList.add('note--warning');
+    return;
+  }
+  const price = estimate.status ?? (estimate.from ? 'от ' : '') + money.format(estimate.total);
+  byId('grand').textContent = price;
+  byId('total').hidden = false;
+  byId('estimate-note').hidden = false;
+  message.textContent = service.note ?? '';
+  message.hidden = !service.note;
+  if (!estimate.status) {
+    addRow('Основная цена', (estimate.from ? 'от ' : '') + money.format(estimate.base));
+    if (estimate.discount) addRow('Скидка на основную услугу', estimate.discount + '%');
+    if (estimate.adjustment) addRow('Минимум для окрашивания после скидки', money.format(rules.minimumColor));
+    estimate.selectedExtras?.forEach(item => addRow(item.name, money.format(item.price)));
+    breakdown.hidden = false;
+  }
+
+  const url = publicFormLink(requestDetails(service, estimate, price));
+  if (url) {
+    booking.href = url;
+    booking.hidden = false;
+    bookingNote.textContent = 'Расчёт подставится в форму. В ней Вы укажете контакт для ответа.';
+  } else {
+    bookingNote.textContent = 'Форма записи настраивается.';
+  }
+  bookingNote.hidden = false;
+}
+
+document.querySelectorAll('select, input').forEach(control => control.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
