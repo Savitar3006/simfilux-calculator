@@ -3,36 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SIMFILUX — калькулятор стоимости визита</title>
+<title>Салон красоты SIMFILUX — калькулятор стоимости визита</title>
+<meta name="description" content="Рассчитайте стоимость одной или нескольких услуг в салоне красоты SIMFILUX в Симферополе и оставьте заявку.">
 <style>
 :root {
   color-scheme: light;
-  --surface: #f7f3ee;
-  --panel: #fffdfa;
-  --ink: #312024;
-  --muted: #625152;
-  --line: #e4d7d1;
-  --brand: #843d54;
+  --surface: #f3e7d8;
+  --panel: #fffcf6;
+  --ink: #34212a;
+  --muted: #614d51;
+  --line: #ded0c4;
+  --brand: #76384f;
   --brand-dark: #552735;
-  --mark: #f5e4e9;
+  --mark: #f3e4e6;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+body {
+  margin: 0;
+  background: var(--surface) url("assets/simfilux-parchment.webp") center top / max(100%, 900px) auto repeat-y;
+  color: var(--ink);
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+}
 h1, h2, h3, p, dl, dd, fieldset { margin: 0; }
 select, input, button { font: inherit; }
 :where(select, input, button, a):focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
-.wrap { width: min(1010px, calc(100% - 32px)); margin-inline: auto; }
-header { background: #422732; color: #fffaf8; border-bottom: 4px solid #c98297; }
-header .wrap { padding-block: 27px 33px; }
-.brand { color: #f4cbd7; font-weight: 690; letter-spacing: .06em; margin-bottom: 6px; }
-h1 { font: 500 clamp(31px, 6vw, 61px)/1.07 Georgia, Cambria, serif; letter-spacing: -.042em; }
-.layout { display: grid; align-items: start; gap: 14px; padding-block: 20px 36px; }
-.panel { min-width: 0; display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
-h2 { font-size: clamp(20px, 3.4vw, 25px); line-height: 1.15; letter-spacing: -.022em; }
-.control { display: grid; gap: 5px; font-size: 15px; }
+.wrap { width: min(1054px, calc(100% - 32px)); margin-inline: auto; }
+header {
+  background: linear-gradient(110deg, #fff8edf0, #f8ebdf9e);
+  border-bottom: 1px solid #d5b9ab;
+}
+.hero { display: grid; align-items: center; gap: 20px; padding-block: 26px 20px; }
+.brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; color: var(--brand-dark); }
+.brand span { font-size: 15px; font-weight: 650; }
+.brand strong { font: 700 22px/1 Georgia, Cambria, serif; letter-spacing: .085em; }
+h1 {
+  margin-top: 12px;
+  max-width: 12em;
+  font: 500 clamp(36px, 7vw, 66px)/1.01 Georgia, Cambria, serif;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.hero-description { margin-top: 12px; max-width: 41ch; color: var(--muted); }
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: 12px;
+  color: var(--brand-dark);
+  font-weight: 720;
+  text-underline-offset: 4px;
+}
+.hero-link:hover { color: var(--brand); }
+.hero-art {
+  width: 100%;
+  aspect-ratio: 2.2;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  object-position: center 36%;
+  padding: 5px;
+  border: 1px solid #b98f80;
+  border-radius: 50% 50% 8px 8px / 17% 17% 8px 8px;
+  background: #faedde;
+}
+.layout { display: grid; align-items: start; gap: 15px; padding-block: 20px 36px; }
+.panel {
+  min-width: 0;
+  display: grid;
+  gap: 13px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
+  box-shadow: 0 7px 25px #5231290b;
+}
+#calculator { scroll-margin-block-start: 16px; }
+h2 { font: 600 clamp(23px, 4vw, 29px)/1.15 Georgia, Cambria, serif; letter-spacing: -.025em; }
+.summary h2 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 62px;
+  padding-right: 75px;
+}
+.summary h2::after {
+  position: absolute;
+  inset: 0 -3px 0 auto;
+  width: 90px;
+  background: url("assets/simfilux-mirror-and-comb.webp") right -7px top -1px / 167px auto no-repeat;
+  mask-image: radial-gradient(ellipse at 70% 50%, #000 48%, transparent 77%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  content: "";
+}
+.controls-note { margin-top: -5px; }
+.control { min-width: 0; display: grid; gap: 5px; font-size: 15px; }
 .control select, .control input { width: 100%; min-width: 0; min-height: 44px; padding: 7px 10px; border: 1px solid #a69292; border-radius: 8px; background: white; color: var(--ink); font-size: 16px; }
-.fields, .hair-fields { display: grid; gap: 10px; min-width: 0; }
+.fields, .hair-fields, .service-list { display: grid; gap: 10px; min-width: 0; }
+.service-row { display: flex; align-items: end; gap: 8px; }
+.service-row .control { flex: 1; }
+.service-action {
+  min-height: 44px;
+  padding: 7px 11px;
+  border: 1px solid #cba7a6;
+  border-radius: 8px;
+  background: #fff9f3;
+  color: var(--brand-dark);
+  font-size: 14px;
+  font-weight: 670;
+  cursor: pointer;
+}
+.service-action:hover:not(:disabled) { background: var(--mark); }
+.service-action:disabled { opacity: .63; cursor: default; }
+.add-service { justify-self: start; }
 fieldset { min-width: 0; padding: 2px 11px 6px; border: 1px solid var(--line); border-radius: 9px; }
 legend { padding-inline: 5px; color: var(--brand-dark); font-size: 14px; font-weight: 700; }
 .choice { display: flex; align-items: center; gap: 9px; min-height: 43px; padding-block: 4px; cursor: pointer; }
@@ -42,7 +127,7 @@ legend { padding-inline: 5px; color: var(--brand-dark); font-size: 14px; font-we
 .total { padding: 12px 13px; border-radius: 9px; background: var(--mark); }
 .total strong { display: block; color: var(--brand-dark); font-size: clamp(29px, 6vw, 44px); font-weight: 770; letter-spacing: -.04em; line-height: 1.14; overflow-wrap: anywhere; }
 .breakdown div { display: flex; justify-content: space-between; gap: 11px; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.breakdown dd { flex: none; text-align: right; font-weight: 680; }
+.breakdown dd { flex: 0 1 auto; max-width: 50%; text-align: right; font-weight: 680; }
 .breakdown dd:empty { display: none; }
 .booking-form { display: grid; gap: 8px; }
 .consent-links { display: flex; flex-wrap: wrap; column-gap: 12px; }
@@ -50,24 +135,42 @@ legend { padding-inline: 5px; color: var(--brand-dark); font-size: 14px; font-we
 .booking { justify-self: start; min-height: 46px; padding: 8px 14px; border: 0; border-radius: 8px; background: var(--brand); color: white; font-weight: 700; cursor: pointer; }
 .booking:hover { background: var(--brand-dark); }
 @media (min-width: 760px) {
-  .wrap { width: min(1010px, calc(100% - 64px)); }
-  header .wrap { padding-block: 33px 39px; }
+  .wrap { width: min(1054px, calc(100% - 64px)); }
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 70px); padding-block: 30px; }
+  .hero-art { aspect-ratio: 1.55; object-position: center; }
   .layout { grid-template-columns: minmax(0, 1fr) minmax(275px, 345px); gap: 19px; padding-top: 25px; }
-  .panel { padding: 19px; }
+  .panel { padding: 20px; }
   .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .summary { position: sticky; top: 16px; }
+  .summary { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; }
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="wrap"><p class="brand">SIMFILUX</p><h1>Стоимость визита</h1></div>
+  <div class="wrap hero">
+    <div>
+      <p class="brand"><span>Салон красоты</span> <strong>SIMFILUX</strong></p>
+      <h1>Узнайте стоимость визита</h1>
+      <p class="hero-description">Стрижки и окрашивание, маникюр и педикюр, брови и ресницы.</p>
+      <a class="hero-link" href="#calculator">Перейти к расчёту <span aria-hidden="true">↓</span></a>
+    </div>
+    <img class="hero-art" src="assets/simfilux-antique-portrait.webp" alt="" width="1200" height="800" fetchpriority="high">
+  </div>
 </header>
 <main class="wrap layout">
-  <section class="panel" id="calculator" aria-labelledby="calc-title">
-    <h2 id="calc-title">Услуги и условия визита</h2>
-    <label class="control">Основная услуга<select id="service"><option value="">Выберите услугу</option></select></label>
+  <section class="panel" id="calculator" tabindex="-1" aria-labelledby="calc-title">
+    <h2 id="calc-title">Услуги на визит</h2>
+    <p class="note controls-note">Можно выбрать несколько услуг.</p>
+    <div class="service-list" id="service-list"></div>
+    <template id="service-template">
+      <div class="service-row">
+        <label class="control"><span class="service-label">Услуга</span><select><option value="">Выберите услугу</option></select></label>
+        <button class="service-action remove-service" type="button" hidden>Убрать</button>
+      </div>
+    </template>
+    <button class="service-action add-service" id="add-service" type="button" disabled>Добавить услугу</button>
     <div class="hair-fields" id="hair-fields" hidden>
+      <p class="note" id="shared-hair-settings" hidden>Укажите общую длину волос и уровень мастера для парикмахерских услуг.</p>
       <div class="fields">
         <label class="control">Длина волос
           <select id="length">
@@ -97,7 +200,7 @@ legend { padding-inline: 5px; color: var(--brand-dark); font-size: 14px; font-we
   <aside class="panel summary" aria-labelledby="result-title">
     <h2 id="result-title">Ваш расчёт</h2>
     <p class="note" id="current-service" hidden></p>
-    <div class="total" id="total" role="status" hidden><strong id="grand"></strong></div>
+    <div class="total" id="total" role="status" hidden><strong id="grand"></strong><p id="total-caption" class="note" hidden>Сумма по услугам с известной ценой</p></div>
     <p id="result-message" class="note">Выберите услугу, чтобы увидеть стоимость.</p>
     <dl id="breakdown" class="breakdown" hidden></dl>
     <p class="note" id="demo-prices">Используется учебный прайс.</p>
@@ -157,7 +260,9 @@ const extras = [
 ];
 const rules = { longFactor: 1.25, first: 10, morning: 15, minimumColor: 3000, minimumCertificate: 3000, rounding: 50 };
 const byId = id => document.getElementById(id);
-const serviceField = byId('service');
+const serviceList = byId('service-list');
+const serviceTemplate = byId('service-template');
+const addServiceButton = byId('add-service');
 const lengthField = byId('length');
 const masterField = byId('master');
 const certificateField = byId('certificate-value');
@@ -167,11 +272,12 @@ bookingEstimate.name = REQUEST_ESTIMATE_FIELD;
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const services = new Map(priceList.flatMap(group => group.services).map(service => [service.id, service]));
 
+const serviceOptions = document.createDocumentFragment();
 priceList.forEach(group => {
   const options = document.createElement('optgroup');
   options.label = group.title;
   group.services.forEach(service => options.append(new Option(service.name, service.id)));
-  serviceField.append(options);
+  serviceOptions.append(options);
 });
 extras.forEach(extra => {
   const label = document.createElement('label');
@@ -183,7 +289,35 @@ extras.forEach(extra => {
   byId('extras').append(label);
 });
 
-function calculate(service) {
+function addServiceField(id) {
+  const row = serviceTemplate.content.firstElementChild.cloneNode(true);
+  const select = row.querySelector('select');
+  if (id) select.id = id;
+  select.append(serviceOptions.cloneNode(true));
+  serviceList.append(row);
+  return select;
+}
+
+function readSelection() {
+  const rows = [...serviceList.querySelectorAll('.service-row')];
+  const fields = rows.map(row => row.querySelector('select'));
+  const selected = new Set(fields.map(field => field.value).filter(Boolean));
+  rows.forEach((row, index) => {
+    const field = fields[index];
+    const label = rows.length > 1 ? 'Услуга ' + (index + 1) : 'Услуга';
+    row.querySelector('.service-label').textContent = label;
+    const remove = row.querySelector('.remove-service');
+    remove.hidden = rows.length === 1;
+    remove.setAttribute('aria-label', 'Убрать: ' + (services.get(field.value)?.name ?? label));
+    for (const option of field.options) {
+      option.disabled = option.value !== field.value && selected.has(option.value);
+    }
+  });
+  addServiceButton.disabled = selected.size < fields.length || selected.size >= services.size;
+  return [...selected].map(id => services.get(id));
+}
+
+function calculate(service, discount) {
   if (service.id === 'certificate') {
     const value = certificateField.valueAsNumber;
     if (!Number.isFinite(value) || value < rules.minimumCertificate) {
@@ -205,15 +339,9 @@ function calculate(service) {
   if (price === null || price === undefined) return { status: 'Стоимость уточнит мастер' };
   const rate = typeof price === 'number' ? { amount: price } : price;
   const base = rate.amount * (length === 'veryLong' ? rules.longFactor : 1);
-  const discount = byId('morning').checked ? rules.morning : byId('first').checked ? rules.first : 0;
-  let main = base * (100 - discount) / 100;
-  const adjustment = service.color && main < rules.minimumColor;
-  if (adjustment) main = rules.minimumColor;
-  const selectedExtras = extras.filter(extra => byId(extra.id).checked &&
-    (extra.id !== 'tips' || service.color || service.tips));
-  const subtotal = main + selectedExtras.reduce((sum, item) => sum + item.price, 0);
-  const total = Math.floor(subtotal / rules.rounding) * rules.rounding;
-  return { base, total, discount, adjustment, selectedExtras, from: rate.from };
+  const discountedPrice = base * (100 - discount) / 100;
+  const adjustment = service.color && discountedPrice < rules.minimumColor;
+  return { base, total: adjustment ? rules.minimumColor : discountedPrice, adjustment, from: rate.from };
 }
 
 function addRow(label, amount) {
@@ -239,29 +367,38 @@ function publicFormUrl() {
   }
 }
 
-function requestDetails(service, estimate, price) {
-  const lines = [service.name];
-  if (service.rates) {
+function priceText(amount, from) {
+  return (from ? 'от ' : '') + money.format(amount);
+}
+
+function requestDetails(choices, price, selectedExtras, discount, partial) {
+  const lines = choices.map(({ service, estimate }) =>
+    service.name + (choices.length === 1 ? '' : ' — ' + (estimate.status ?? priceText(estimate.total, estimate.from))));
+  if (choices.some(({ service }) => service.rates)) {
     lines.push('Длина волос — ' + lengthField.selectedOptions[0].textContent,
       'Уровень — ' + masterField.selectedOptions[0].textContent,
       'Первый визит — ' + (byId('first').checked ? 'да' : 'нет'),
       'Буднее утро — ' + (byId('morning').checked ? 'да' : 'нет'));
-    if (estimate.discount) lines.push('Скидка — ' + estimate.discount + '%');
-    const chosen = extras.filter(extra => byId(extra.id).checked &&
-      (extra.id !== 'tips' || service.color || service.tips));
-    if (chosen.length) lines.push('Дополнительные услуги — ' + chosen.map(item => item.name).join(', '));
+    if (discount) lines.push('Скидка — ' + discount + '%');
+    if (selectedExtras.length) lines.push('Дополнительные услуги — ' + selectedExtras.map(item => item.name).join(', '));
   }
-  lines.push('Предварительный итог — ' + price);
+  lines.push((partial ? 'Сумма по услугам с известной ценой' : 'Предварительный итог') + ' — ' + price);
   return lines.join('. ');
 }
 
 function render() {
-  const service = services.get(serviceField.value);
-  const hair = Boolean(service?.rates);
+  const selected = readSelection();
+  const hair = selected.some(service => service.rates);
+  const canTrim = selected.some(service => service.color || service.tips);
+  const discount = byId('morning').checked ? rules.morning : byId('first').checked ? rules.first : 0;
+  const choices = selected.map(service => ({ service, estimate: calculate(service, discount) }));
+  const selectedExtras = extras.filter(extra => hair && byId(extra.id).checked && (extra.id !== 'tips' || canTrim));
+
   byId('hair-fields').hidden = !hair;
+  byId('shared-hair-settings').hidden = selected.filter(service => service.rates).length < 2;
   byId('hair-scope').hidden = !hair;
-  byId('certificate-group').hidden = service?.id !== 'certificate';
-  byId('tips').closest('label').hidden = !(service?.color || service?.tips);
+  byId('certificate-group').hidden = !selected.some(service => service.id === 'certificate');
+  byId('tips').closest('label').hidden = !canTrim;
 
   const bookingNote = byId('booking-note');
   const message = byId('result-message');
@@ -273,39 +410,65 @@ function render() {
   bookingEstimate.value = '';
   bookingNote.hidden = true;
   byId('total').hidden = true;
+  byId('total-caption').hidden = true;
   byId('estimate-note').hidden = true;
-  byId('current-service').hidden = !service;
-  byId('current-service').textContent = service?.name ?? '';
+  byId('current-service').hidden = selected.length !== 1;
+  byId('current-service').textContent = selected.length === 1 ? selected[0].name : '';
   message.hidden = false;
   message.classList.remove('note--warning');
-  if (!service) {
+
+  if (!selected.length) {
     message.textContent = 'Выберите услугу, чтобы увидеть стоимость.';
     return;
   }
-  const estimate = calculate(service);
-  if (estimate.invalid) {
-    message.textContent = estimate.invalid;
+  const invalid = choices.find(({ estimate }) => estimate.invalid);
+  if (invalid) {
+    message.textContent = invalid.estimate.invalid;
     message.classList.add('note--warning');
     return;
   }
-  const price = estimate.status ?? (estimate.from ? 'от ' : '') + money.format(estimate.total);
+
+  const priced = choices.filter(({ estimate }) => !estimate.status);
+  const pricedHair = priced.filter(({ service }) => service.rates);
+  const partial = priced.length > 0 && priced.length < choices.length;
+  const pricedExtras = pricedHair.length ? selectedExtras : [];
+  const hairSubtotal = pricedHair.reduce((sum, { estimate }) => sum + estimate.total, 0)
+    + pricedExtras.reduce((sum, extra) => sum + extra.price, 0);
+  const hairTotal = Math.floor(hairSubtotal / rules.rounding) * rules.rounding;
+  const fixedTotal = priced.reduce((sum, { service, estimate }) => sum + (service.rates ? 0 : estimate.total), 0);
+  const price = priced.length
+    ? priceText(hairTotal + fixedTotal, priced.some(({ estimate }) => estimate.from))
+    : choices.length === 1 ? choices[0].estimate.status : 'Стоимость уточнит мастер';
+
   byId('grand').textContent = price;
   byId('total').hidden = false;
+  byId('total-caption').hidden = !partial;
   byId('estimate-note').hidden = false;
-  message.textContent = service.note ?? '';
-  message.hidden = !service.note;
-  if (!estimate.status) {
-    addRow('Основная цена', (estimate.from ? 'от ' : '') + money.format(estimate.base));
-    if (estimate.discount) addRow('Скидка на основную услугу', estimate.discount + '%');
+
+  const notes = selected.map(service => service.note).filter(Boolean);
+  if (partial) notes.unshift('Стоимость остальных услуг уточнит мастер.');
+  message.textContent = notes.join(' ');
+  message.hidden = !notes.length;
+
+  if (choices.length === 1 && priced.length) {
+    const [{ service, estimate }] = priced;
+    addRow('Основная цена', priceText(estimate.base, estimate.from));
+    if (service.rates && discount) addRow('Скидка на основную услугу', discount + '%');
     if (estimate.adjustment) addRow('Минимум для окрашивания после скидки', money.format(rules.minimumColor));
-    estimate.selectedExtras?.forEach(item => addRow(item.name, money.format(item.price)));
-    breakdown.hidden = false;
+  } else if (choices.length > 1) {
+    choices.forEach(({ service, estimate }) => addRow(service.name, estimate.status ?? priceText(estimate.total, estimate.from)));
+    if (pricedHair.length && discount) addRow('Скидка учтена в ценах услуг для волос', discount + '%');
   }
+  pricedExtras.forEach(extra => addRow(extra.name, money.format(extra.price)));
+  if (choices.length > 1 && hairSubtotal !== hairTotal) {
+    addRow('Округление парикмахерских услуг', money.format(hairTotal - hairSubtotal));
+  }
+  breakdown.hidden = !breakdown.childElementCount;
 
   const url = publicFormUrl();
   if (url) {
     bookingForm.action = url;
-    bookingEstimate.value = requestDetails(service, estimate, price);
+    bookingEstimate.value = requestDetails(choices, price, selectedExtras, hair ? discount : 0, partial);
     bookingForm.hidden = false;
     bookingNote.textContent = 'Расчёт подставится в форму. В ней Вы укажете контакт для ответа.';
   } else {
@@ -314,7 +477,22 @@ function render() {
   bookingNote.hidden = false;
 }
 
-byId('calculator').querySelectorAll('select, input').forEach(control => control.addEventListener('input', render));
+addServiceButton.addEventListener('click', () => {
+  const field = addServiceField();
+  render();
+  field.focus();
+});
+serviceList.addEventListener('click', event => {
+  const remove = event.target.closest('.remove-service');
+  if (!remove || serviceList.childElementCount < 2) return;
+  const row = remove.closest('.service-row');
+  const adjacent = row.nextElementSibling ?? row.previousElementSibling;
+  row.remove();
+  render();
+  adjacent.querySelector('select').focus();
+});
+byId('calculator').addEventListener('input', render);
+addServiceField('service');
 render();
 </script>
 </body>
